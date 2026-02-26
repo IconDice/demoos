@@ -1,4 +1,3 @@
-// lib/screens/student_dashboard_screen.dart
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -7,10 +6,9 @@ import '../theme/app_theme.dart';
 import 'login_screen.dart';
 import 'medical_screen.dart';
 import 'student_medical_history_screen.dart';
+// Announcement Integration
+import 'announcements/announcement_list_screen.dart';
 
-// ─────────────────────────────────────────────────────────────────
-//  StudentDashboardScreen — Shell with Bottom Navigation
-// ─────────────────────────────────────────────────────────────────
 class StudentDashboardScreen extends StatefulWidget {
   const StudentDashboardScreen({super.key});
 
@@ -21,9 +19,9 @@ class StudentDashboardScreen extends StatefulWidget {
 class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
   int _currentTab = 0;
 
+  // Updated navigation items (Removed Classroom)
   static const _navItems = [
     GlassNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-    GlassNavItem(icon: Icons.menu_book_outlined, activeIcon: Icons.menu_book_rounded, label: 'Classroom'),
     GlassNavItem(icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded, label: 'Notices'),
     GlassNavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
   ];
@@ -47,12 +45,10 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                 index: _currentTab,
                 children: const [
                   _StudentHomeTab(),
-                  _StudentClassroomTab(),
-                  _StudentAnnouncementsTab(),
+                  AnnouncementListScreen(), // Integrated Announcement Feature
                   _StudentProfileTab(),
                 ],
               ),
-              // Top bar overlaid
               _StudentTopBar(onLogout: _logout),
             ],
           ),
@@ -68,7 +64,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
   }
 }
 
-// ── Top Bar ───────────────────────────────────────────────────────
+// -- Student Top Bar --
 class _StudentTopBar extends StatelessWidget {
   final VoidCallback onLogout;
   const _StudentTopBar({required this.onLogout});
@@ -209,7 +205,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Welcome card ──────────────────────────────────────────────
   Widget _buildWelcomeCard() {
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -239,7 +234,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
               ],
             ),
           ),
-          // Overall ring
           AnimatedBuilder(
             animation: _numberCtrl,
             builder: (_, __) => _buildRing(_overallPct * _numberCtrl.value, 60),
@@ -249,7 +243,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Schedule card ─────────────────────────────────────────────
   Widget _buildScheduleCard() {
     return GlassCard(
       padding: const EdgeInsets.all(16),
@@ -319,7 +312,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Attendance card ───────────────────────────────────────────
   Widget _buildAttendanceCard() {
     return GlassCard(
       padding: const EdgeInsets.all(16),
@@ -413,7 +405,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Medical card ──────────────────────────────────────────────
   Widget _buildMedicalCard() {
     return GlassCard(
       padding: const EdgeInsets.all(16),
@@ -470,7 +461,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Section header helper ─────────────────────────────────────
   Widget _sectionHeader(IconData icon, String title, Color color) {
     return Row(
       children: [
@@ -489,7 +479,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Ring widget ───────────────────────────────────────────────
   Widget _buildRing(double pct, double size) {
     final color = _colorForPct(pct);
     return SizedBox(
@@ -507,7 +496,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
     );
   }
 
-  // ── Subject detail sheet ──────────────────────────────────────
   void _showSubjectSheet(Map<String, dynamic> sub) {
     final pct = sub['percentage'] as double;
     final color = _colorForPct(pct);
@@ -563,154 +551,6 @@ class _StudentHomeTabState extends State<_StudentHomeTab>
       Text(label, textAlign: TextAlign.center,
           style: AppTheme.dmSans(fontSize: 11, color: AppTheme.textMuted)),
     ]));
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────
-//  TAB 1 — Classroom
-// ─────────────────────────────────────────────────────────────────
-class _StudentClassroomTab extends StatelessWidget {
-  const _StudentClassroomTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final subjects = [
-      {'code': 'CN', 'name': 'Computer Networks', 'color': AppTheme.accentBlue, 'materials': 12, 'assignments': 2},
-      {'code': 'CD', 'name': 'Compiler Design', 'color': AppTheme.accentViolet, 'materials': 8, 'assignments': 1},
-      {'code': 'OS', 'name': 'Operating System', 'color': const Color(0xFF3B82F6), 'materials': 15, 'assignments': 3},
-      {'code': 'ML', 'name': 'Machine Learning', 'color': AppTheme.accentPink, 'materials': 10, 'assignments': 1},
-    ];
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 80, 16, 110),
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Classroom', style: AppTheme.sora(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text('Access your course materials', style: AppTheme.dmSans(fontSize: 13, color: AppTheme.textSecondary)),
-          const SizedBox(height: 16),
-          ...subjects.map((s) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _buildSubjectCard(s),
-          )).toList(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSubjectCard(Map<String, dynamic> s) {
-    final color = s['color'] as Color;
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      borderColor: color.withOpacity(0.20),
-      child: Row(
-        children: [
-          Container(
-            width: 48, height: 48,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [color, color.withOpacity(0.6)]),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [BoxShadow(color: color.withOpacity(0.25), blurRadius: 10)],
-            ),
-            child: Center(child: Text(s['code'],
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s['name'], style: AppTheme.dmSans(fontSize: 14, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Row(children: [
-                _chip('${s['materials']} Materials', color),
-                const SizedBox(width: 6),
-                _chip('${s['assignments']} Tasks', AppTheme.accentAmber),
-              ]),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color.withOpacity(0.10),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color.withOpacity(0.20))),
-      child: Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600)),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────
-//  TAB 2 — Announcements
-// ─────────────────────────────────────────────────────────────────
-class _StudentAnnouncementsTab extends StatelessWidget {
-  const _StudentAnnouncementsTab();
-
-  static const _announcements = [
-    {'title': 'Mid-Semester Exams', 'time': '2 hrs ago', 'priority': 'high',
-     'text': 'Mid-sem schedule released. Exams begin 15th March across all departments.', 'dept': 'Admin'},
-    {'title': 'CN Lab Shift', 'time': 'Yesterday', 'priority': 'medium',
-     'text': 'Computer Networks lab has been shifted to LH-3 from Monday onwards.', 'dept': 'CS'},
-    {'title': 'Holiday Notice', 'time': '3 days ago', 'priority': 'low',
-     'text': 'College will remain closed on 26th January for Republic Day.', 'dept': 'Admin'},
-    {'title': 'Hackathon Registration', 'time': '4 days ago', 'priority': 'medium',
-     'text': 'Annual HackFest registrations open until end of month. Register now.', 'dept': 'CS'},
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 80, 16, 110),
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Notices', style: AppTheme.sora(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text('Department & college announcements',
-              style: AppTheme.dmSans(fontSize: 13, color: AppTheme.textSecondary)),
-          const SizedBox(height: 16),
-          ..._announcements.map((a) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _buildCard(a),
-          )).toList(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCard(Map<String, dynamic> a) {
-    final color = a['priority'] == 'high' ? AppTheme.accentPink
-        : a['priority'] == 'medium' ? AppTheme.accentAmber : AppTheme.accentBlue;
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      borderColor: color.withOpacity(0.20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 8, height: 8,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: color,
-                  boxShadow: [BoxShadow(color: color.withOpacity(0.5), blurRadius: 6)])),
-          const SizedBox(width: 10),
-          Expanded(child: Text(a['title'], style: AppTheme.sora(
-              fontSize: 14, fontWeight: FontWeight.w700))),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: AppTheme.accentBlue.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(8)),
-              child: Text(a['dept'], style: AppTheme.dmSans(
-                  fontSize: 10, color: AppTheme.accentBlue, fontWeight: FontWeight.w600))),
-        ]),
-        const SizedBox(height: 8),
-        Text(a['text'], style: AppTheme.dmSans(fontSize: 13, color: AppTheme.textSecondary, height: 1.5)),
-        const SizedBox(height: 8),
-        Text(a['time'], style: AppTheme.dmSans(fontSize: 11, color: AppTheme.textMuted)),
-      ]),
-    );
   }
 }
 

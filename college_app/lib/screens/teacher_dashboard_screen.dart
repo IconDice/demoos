@@ -6,10 +6,9 @@ import '../theme/app_theme.dart';
 import 'attendance_screen.dart';
 import 'login_screen.dart';
 import 'ai_evaluation_screen.dart';
+// Announcement Integration
+import 'announcements/announcement_list_screen.dart';
 
-// ─────────────────────────────────────────────────────────────────
-//  TeacherDashboardScreen — Shell with Bottom Navigation
-// ─────────────────────────────────────────────────────────────────
 class TeacherDashboardScreen extends StatefulWidget {
   const TeacherDashboardScreen({super.key});
 
@@ -20,9 +19,9 @@ class TeacherDashboardScreen extends StatefulWidget {
 class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
   int _currentTab = 0;
 
+  // Updated navigation items (Removed Classroom)
   static const _navItems = [
     GlassNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-    GlassNavItem(icon: Icons.menu_book_outlined, activeIcon: Icons.menu_book_rounded, label: 'Classroom'),
     GlassNavItem(icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded, label: 'Notices'),
     GlassNavItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
   ];
@@ -46,8 +45,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                 index: _currentTab,
                 children: [
                   _TeacherHomeTab(onLogout: _logout),
-                  const _TeacherClassroomTab(),
-                  const _TeacherAnnouncementsTab(),
+                  const AnnouncementListScreen(), // Integrated Announcement Feature
                   _TeacherProfileTab(onLogout: _logout),
                 ],
               ),
@@ -66,7 +64,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
   }
 }
 
-// ── Top Bar ───────────────────────────────────────────────────────
+// -- Teacher Top Bar --
 class _TeacherTopBar extends StatelessWidget {
   final VoidCallback onLogout;
   const _TeacherTopBar({required this.onLogout});
@@ -179,7 +177,6 @@ class _TeacherHomeTabState extends State<_TeacherHomeTab>
     );
   }
 
-  // ── Welcome card ──────────────────────────────────────────────
   Widget _buildWelcomeCard() {
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -213,7 +210,6 @@ class _TeacherHomeTabState extends State<_TeacherHomeTab>
     );
   }
 
-  // ── AI card ───────────────────────────────────────────────────
   Widget _buildAiCard() {
     return GlassCard(
       padding: const EdgeInsets.all(18),
@@ -268,7 +264,6 @@ class _TeacherHomeTabState extends State<_TeacherHomeTab>
     );
   }
 
-  // ── Schedule section ──────────────────────────────────────────
   Widget _buildScheduleSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,7 +345,6 @@ class _TeacherHomeTabState extends State<_TeacherHomeTab>
               ]),
             ]),
           ),
-          // Take attendance CTA
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
@@ -370,7 +364,6 @@ class _TeacherHomeTabState extends State<_TeacherHomeTab>
     );
   }
 
-  // ── Student attendance review ─────────────────────────────────
   Widget _buildAttendanceReviewCard() {
     final students = [
       {'name': 'Aryan Sharma',  'roll': '2301105201', 'pct': 88.0},
@@ -475,138 +468,6 @@ class _TeacherHomeTabState extends State<_TeacherHomeTab>
           ),
         ),
       ]),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────
-//  TAB 1 — Classroom
-// ─────────────────────────────────────────────────────────────────
-class _TeacherClassroomTab extends StatelessWidget {
-  const _TeacherClassroomTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final classes = [
-      {'subject': 'Computer Networks', 'code': 'CN', 'section': 'CS-A', 'students': 58, 'color': AppTheme.accentTeal},
-      {'subject': 'Compiler Design',   'code': 'CD', 'section': 'CS-B', 'students': 52, 'color': AppTheme.accentBlue},
-    ];
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 80, 16, 110),
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Classroom', style: AppTheme.sora(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text('Manage your classes', style: AppTheme.dmSans(fontSize: 13, color: AppTheme.textSecondary)),
-          const SizedBox(height: 16),
-          ...classes.map((c) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: GlassCard(
-              padding: const EdgeInsets.all(16),
-              borderColor: (c['color'] as Color).withOpacity(0.20),
-              child: Row(children: [
-                Container(
-                  width: 50, height: 50,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      c['color'] as Color, (c['color'] as Color).withOpacity(0.6),
-                    ]),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [BoxShadow(color: (c['color'] as Color).withOpacity(0.25), blurRadius: 10)],
-                  ),
-                  child: Center(child: Text(c['code'] as String,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
-                ),
-                const SizedBox(width: 14),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(c['subject'] as String, style: AppTheme.sora(fontSize: 14, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Row(children: [
-                    Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: (c['color'] as Color).withOpacity(0.10),
-                            borderRadius: BorderRadius.circular(8)),
-                        child: Text(c['section'] as String, style: AppTheme.dmSans(
-                            fontSize: 10, color: c['color'] as Color, fontWeight: FontWeight.w600))),
-                    const SizedBox(width: 8),
-                    Text('${c['students']} Students', style: AppTheme.dmSans(
-                        fontSize: 11, color: AppTheme.textMuted)),
-                  ]),
-                ])),
-                Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
-              ]),
-            ),
-          )).toList(),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────
-//  TAB 2 — Announcements
-// ─────────────────────────────────────────────────────────────────
-class _TeacherAnnouncementsTab extends StatefulWidget {
-  const _TeacherAnnouncementsTab();
-
-  @override
-  State<_TeacherAnnouncementsTab> createState() => _TeacherAnnouncementsTabState();
-}
-
-class _TeacherAnnouncementsTabState extends State<_TeacherAnnouncementsTab> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() { _controller.dispose(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 80, 16, 110),
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Announcements', style: AppTheme.sora(fontSize: 20, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text('Post updates for your students',
-              style: AppTheme.dmSans(fontSize: 13, color: AppTheme.textSecondary)),
-          const SizedBox(height: 16),
-          // Post announcement card
-          GlassCard(
-            padding: const EdgeInsets.all(16),
-            borderColor: AppTheme.accentTeal.withOpacity(0.20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('New Announcement', style: AppTheme.sora(fontSize: 14, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _controller,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  hintText: 'Write your announcement here...',
-                  hintStyle: TextStyle(color: Color(0x880D1B3E)),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: GlowButton(label: 'Post Announcement', accent: AppTheme.accentTeal,
-                    onPressed: () { _controller.clear(); }),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          Text('Recent Posts', style: AppTheme.sora(fontSize: 14, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          GlassCard(
-            padding: const EdgeInsets.all(16),
-            child: Text('CN Lab shifted to LH-3 from Monday.',
-                style: AppTheme.dmSans(fontSize: 13, color: AppTheme.textSecondary)),
-          ),
-        ],
-      ),
     );
   }
 }

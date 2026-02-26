@@ -6,7 +6,8 @@ import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import 'medical_detail_screen.dart';
 import 'login_screen.dart';
-
+import 'announcements/announcement_chat_screen.dart';
+import 'announcements/announcement_list_screen.dart';
 // ─────────────────────────────────────────────────────────────────
 //  HoDDashboardScreen — Shell with Bottom Navigation
 // ─────────────────────────────────────────────────────────────────
